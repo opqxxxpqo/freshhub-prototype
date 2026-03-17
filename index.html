@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshHub — Reimagining HelloFresh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,700;0,900;1,300;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root {
+  --void: #0A0E0B;
+  --deep: #0F1A12;
+  --panel: #141F16;
+  --surface: #1B2B1E;
+  --rim: rgba(255,255,255,0.08);
+  --green: #3EBF6A;
+  --green-dim: #2A8F4E;
+  --green-glow: rgba(62,191,106,0.15);
+  --amber: #F5A623;
+  --amber-dim: rgba(245,166,35,0.15);
+  --chalk: #F2EDE6;
+  --muted: rgba(242,237,230,0.45);
+  --faint: rgba(242,237,230,0.18);
+  --W: 1140px;
+}
+
+/* ══════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--void);
+  color: var(--chalk);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.wrap { max-width: var(--W); margin: 0 auto; padding: 0 48px; }
+section { padding: 140px 0; }
+
+/* ══════════════════════════════════════════
+   TYPOGRAPHY
+══════════════════════════════════════════ */
+.eyebrow {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1.5px;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+h1, h2, h3 {
+  font-family: 'Fraunces', serif;
+  line-height: 1.1;
+}
+h1 { font-size: clamp(3.2rem, 7vw, 6.5rem); font-weight: 900; }
+h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; }
+h3 { font-size: 1.3rem; font-weight: 500; }
+
+.body-lg { font-size: 1.05rem; color: var(--muted); line-height: 1.75; }
+.body-sm { font-size: 0.85rem; color: var(--muted); }
+
+/* ══════════════════════════════════════════
+   NOISE OVERLAY (grain texture)
+══════════════════════════════════════════ */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 9999;
+  opacity: 0.4;
+}
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 0 48px;
+  transition: background 0.4s, border-color 0.4s;
+}
+#nav.scrolled {
+  background: rgba(10,14,11,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--rim);
+}
+.nav-inner {
+  max-width: var(--W); margin: 0 auto;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.nav-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--chalk);
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.nav-links {
+  display: flex; gap: 4px; list-style: none;
+}
+.nav-links a {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 100px;
+  transition: all 0.2s;
+}
+.nav-links a:hover {
+  color: var(--chalk);
+  background: var(--rim);
+}
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  position: relative; overflow: hidden;
+  padding: 120px 0 80px;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 55% 70% at 65% 40%, rgba(62,191,106,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 50% at 20% 80%, rgba(245,166,35,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 40% at 90% 10%, rgba(62,191,106,0.06) 0%, transparent 55%);
+}
+.hero-grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+.hero-content {
+  position: relative; z-index: 2;
+}
+.hero-tag-line {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 32px;
+  opacity: 0; animation: riseIn 0.9s 0.2s forwards;
+}
+.hero-pill {
+  font-size: 0.7rem; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border: 1px solid rgba(62,191,106,0.4);
+  color: var(--green);
+  padding: 6px 16px; border-radius: 100px;
+  background: rgba(62,191,106,0.06);
+}
+.hero-divider { height: 1px; width: 32px; background: var(--faint); }
+
+#hero h1 {
+  margin-bottom: 6px;
+  opacity: 0; animation: riseIn 0.9s 0.4s forwards;
+}
+#hero h1 .accent {
+  color: var(--green);
+  font-style: italic;
+}
+.hero-subtitle {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 300;
+  color: var(--muted);
+  margin-bottom: 48px;
+  max-width: 640px;
+  line-height: 1.5;
+  opacity: 0; animation: riseIn 0.9s 0.6s forwards;
+}
+.hero-cta-row {
+  display: flex; align-items: center; gap: 24px;
+  opacity: 0; animation: riseIn 0.9s 0.8s forwards;
+}
+.btn-primary {
+  background: var(--green);
+  color: var(--void);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  padding: 14px 32px;
+  border-radius: 100px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background: #5CD882;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(62,191,106,0.3);
+}
+.scroll-hint {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 0.72rem; color: var(--faint);
+  letter-spacing: 0.1em;
+}
+.scroll-hint .line { width: 40px; height: 1px; background: var(--faint); }
+
+/* ══════════════════════════════════════════
+   PROBLEM STRIP
+══════════════════════════════════════════ */
+#problem {
+  padding: 0;
+  background: var(--deep);
+  border-top: 1px solid var(--rim);
+  border-bottom: 1px solid var(--rim);
+}
+.problem-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  divide-x: 1px solid var(--rim);
+}
+.prob-card {
+  padding: 48px 40px;
+  border-right: 1px solid var(--rim);
+  position: relative;
+  transition: background 0.3s;
+}
+.prob-card:last-child { border-right: none; }
+.prob-card:hover { background: rgba(255,255,255,0.02); }
+.prob-icon {
+  font-size: 1.8rem; margin-bottom: 16px;
+  filter: grayscale(0.3);
+}
+.prob-card h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 10px;
+}
+.prob-card p { font-size: 0.83rem; color: var(--muted); }
+.prob-card .tag {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: rgba(245,166,35,0.12);
+  color: var(--amber);
+  border: 1px solid rgba(245,166,35,0.25);
+}
+
+/* ══════════════════════════════════════════
+   CONCEPT
+══════════════════════════════════════════ */
+#concept {
+  background: var(--void);
+  position: relative; overflow: hidden;
+}
+#concept::before {
+  content: 'FreshHub';
+  position: absolute;
+  font-family: 'Fraunces', serif;
+  font-size: clamp(6rem, 18vw, 18rem);
+  font-weight: 900;
+  color: rgba(255,255,255,0.018);
+  white-space: nowrap;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  letter-spacing: -0.04em;
+  user-select: none;
+}
+.concept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.concept-visual {
+  position: relative;
+}
+.concept-card {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.concept-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+.concept-big-num {
+  font-family: 'Fraunces', serif;
+  font-size: 5rem;
+  font-weight: 900;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 8px;
+  opacity: 0.9;
+}
+.concept-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.concept-badge {
+  position: absolute;
+  top: 20px; right: 20px;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 100px;
+  background: var(--green-glow);
+  color: var(--green);
+  border: 1px solid rgba(62,191,106,0.2);
+}
+.mini-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-top: 20px;
+}
+.mini-stat {
+  background: var(--surface);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  padding: 20px;
+}
+.mini-stat .val {
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.mini-stat .lbl { font-size: 0.72rem; color: var(--muted); }
+
+/* ══════════════════════════════════════════
+   HOW IT WORKS — PROCESS FLOW
+══════════════════════════════════════════ */
+#process {
+  background: var(--deep);
+  position: relative;
+}
+.process-header { text-align: center; margin-bottom: 80px; }
+.process-header h2 { margin-bottom: 16px; }
+.process-header p { max-width: 520px; margin: 0 auto; color: var(--muted); }
+
+.flow-track {
+  position: relative;
+}
+
+/* connecting line */
+.flow-track::before {
+  content: '';
+  position: absolute;
+  left: 56px;
+  top: 56px;
+  bottom: 56px;
+  width: 2px;
+  background: linear-gradient(to bottom,
+    var(--green) 0%,
+    rgba(62,191,106,0.4) 60%,
+    transparent 100%
+  );
+  z-index: 0;
+}
+
+.flow-step {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 40px;
+  align-items: flex-start;
+  margin-bottom: 56px;
+  position: relative;
+  z-index: 1;
+}
+.flow-step:last-child { margin-bottom: 0; }
+
+.step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.node-circle {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--green);
+  display: flex; align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  box-shadow: 0 0 0 6px rgba(62,191,106,0.08), 0 0 24px rgba(62,191,106,0.15);
+  transition: all 0.3s;
+}
+.flow-step:hover .node-circle {
+  background: var(--green);
+  box-shadow: 0 0 0 8px rgba(62,191,106,0.12), 0 0 32px rgba(62,191,106,0.25);
+}
+.node-num {
+  font-family: 'Outfit', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--green);
+  opacity: 0.6;
+}
+
+.step-body {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 32px 36px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.flow-step:hover .step-body {
+  border-color: rgba(62,191,106,0.25);
+  transform: translateX(4px);
+}
+.step-body h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 10px;
+}
+.step-body p { font-size: 0.88rem; color: var(--muted); margin-bottom: 0; }
+.step-body .step-details {
+  margin-top: 20px;
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.detail-chip {
+  font-size: 0.72rem; font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--rim);
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.detail-chip.green {
+  border-color: rgba(62,191,106,0.3);
+  color: var(--green);
+  background: var(--green-glow);
+}
+.detail-chip.amber {
+  border-color: rgba(245,166,35,0.3);
+  color: var(--amber);
+  background: var(--amber-dim);
+}
+
+/* ══════════════════════════════════════════
+   PILLARS / FEATURES
+══════════════════════════════════════════ */
+#pillars {
+  background: var(--void);
+  position: relative; overflow: hidden;
+}
+.pillars-header { margin-bottom: 64px; }
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  border: 2px solid var(--rim);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--rim);
+}
+.pillar {
+  background: var(--panel);
+  padding: 48px 44px;
+  transition: background 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.pillar:hover { background: var(--surface); }
+.pillar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--green), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pillar:hover::after { opacity: 1; }
+.pillar-icon {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  background: var(--green-glow);
+  border: 1px solid rgba(62,191,106,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  margin-bottom: 24px;
+}
+.pillar h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 12px;
+}
+.pillar p { font-size: 0.86rem; color: var(--muted); line-height: 1.7; }
+.pillar .pillar-tag {
+  margin-top: 20px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
+  display: flex; align-items: center; gap: 6px;
+}
+.pillar .pillar-tag::before {
+  content: '';
+  width: 16px; height: 1.5px;
+  background: var(--green);
+}
+
+/* ══════════════════════════════════════════
+   STAKEHOLDERS (CO-CREATION)
+══════════════════════════════════════════ */
+#stakeholders {
+  background: var(--deep);
+  border-top: 1px solid var(--rim);
+}
+.stake-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 80px;
+  align-items: start;
+}
+.stake-intro h2 { margin-bottom: 20px; }
+.stake-intro p { color: var(--muted); margin-bottom: 32px; }
+
+.incentive-list { display: flex; flex-direction: column; gap: 12px; }
+.incentive-row {
+  display: flex; align-items: flex-start; gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  padding: 20px 24px;
+  transition: border-color 0.25s;
+}
+.incentive-row:hover { border-color: rgba(62,191,106,0.3); }
+.inc-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+.inc-who {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--chalk);
+  margin-bottom: 4px;
+}
+.inc-desc { font-size: 0.78rem; color: var(--muted); }
+
+.stake-visual {
+  display: flex; flex-direction: column; gap: 16px;
+}
+.engagement-card {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  padding: 28px 32px;
+}
+.eng-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.eng-row {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 14px;
+}
+.eng-row:last-child { margin-bottom: 0; }
+.eng-label {
+  font-size: 0.8rem;
+  color: var(--chalk);
+  min-width: 160px;
+}
+.eng-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.eng-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--green), rgba(62,191,106,0.5));
+  transition: width 1.5s cubic-bezier(.4,0,.2,1);
+  width: 0;
+}
+.eng-fill.loaded { width: var(--w); }
+.eng-pct {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--green);
+  min-width: 32px;
+  text-align: right;
+}
+.quote-card {
+  background: linear-gradient(135deg, rgba(62,191,106,0.08), rgba(62,191,106,0.03));
+  border: 1px solid rgba(62,191,106,0.2);
+  border-radius: 12px;
+  padding: 28px 32px;
+}
+.quote-text {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--chalk);
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+.quote-source { font-size: 0.72rem; color: var(--muted); }
+
+/* ══════════════════════════════════════════
+   BLUEPRINT (SIMPLIFIED)
+══════════════════════════════════════════ */
+#blueprint {
+  background: var(--void);
+  overflow: hidden;
+}
+.bp-header { margin-bottom: 64px; }
+.bp-header h2 { margin-bottom: 12px; }
+.bp-header p { color: var(--muted); max-width: 480px; }
+
+.swimlane-wrap {
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  overflow: hidden;
+  overflow-x: auto;
+}
+.swimlanes { min-width: 860px; }
+
+.sl-row {
+  display: grid;
+  grid-template-columns: 150px repeat(5, 1fr);
+  border-bottom: 1px solid var(--rim);
+}
+.sl-row:last-child { border-bottom: none; }
+
+.sl-label {
+  padding: 20px 20px;
+  display: flex;
+  align-items: center;
+  border-right: 1px solid var(--rim);
+  background: var(--panel);
+}
+.sl-label span {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.sl-head { background: rgba(0,0,0,0.3); }
+.sl-head .sl-label span { color: var(--faint); }
+.sl-head .sl-cell {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding: 16px 12px;
+  text-align: center;
+  border-right: 1px solid var(--rim);
+}
+.sl-head .sl-cell:last-child { border-right: none; }
+
+.sl-cell {
+  padding: 20px 16px;
+  border-right: 1px solid var(--rim);
+  vertical-align: top;
+}
+.sl-cell:last-child { border-right: none; }
+.sl-cell h5 {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--chalk);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+.sl-cell p {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.sl-badge {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+.sl-badge.fix {
+  background: rgba(62,191,106,0.12);
+  color: var(--green);
+  border: 1px solid rgba(62,191,106,0.25);
+}
+.sl-badge.pain {
+  background: var(--amber-dim);
+  color: var(--amber);
+  border: 1px solid rgba(245,166,35,0.25);
+}
+
+/* row colour variants */
+.sl-customer .sl-label { background: rgba(62,191,106,0.06); }
+.sl-customer .sl-label span { color: var(--green); }
+.sl-customer { background: rgba(62,191,106,0.03); }
+
+.sl-back .sl-label { background: rgba(255,255,255,0.02); }
+.sl-front .sl-label { background: rgba(255,255,255,0.02); }
+
+.sl-recovery .sl-label { background: rgba(245,166,35,0.06); }
+.sl-recovery .sl-label span { color: var(--amber); }
+.sl-recovery { background: rgba(245,166,35,0.02); }
+
+/* ══════════════════════════════════════════
+   OUTCOMES
+══════════════════════════════════════════ */
+#outcomes {
+  background: var(--deep);
+  border-top: 1px solid var(--rim);
+}
+.outcomes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--rim);
+  border: 2px solid var(--rim);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 60px;
+}
+.outcome {
+  background: var(--panel);
+  padding: 44px 40px;
+  transition: background 0.25s;
+}
+.outcome:hover { background: var(--surface); }
+.outcome-num {
+  font-family: 'Fraunces', serif;
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--green), rgba(62,191,106,0.5));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.outcome h4 {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 8px;
+}
+.outcome p { font-size: 0.8rem; color: var(--muted); }
+
+/* ══════════════════════════════════════════
+   SCALE ROADMAP
+══════════════════════════════════════════ */
+#roadmap {
+  background: var(--void);
+  position: relative; overflow: hidden;
+}
+.roadmap-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--rim);
+  border: 2px solid var(--rim);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 60px;
+}
+.phase {
+  background: var(--panel);
+  padding: 44px 40px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.phase:hover { background: var(--surface); }
+.phase-num {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 12px;
+}
+.phase h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--chalk);
+  margin-bottom: 14px;
+}
+.phase p { font-size: 0.83rem; color: var(--muted); line-height: 1.65; }
+.phase-badge {
+  display: inline-block;
+  margin-top: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 100px;
+}
+.phase-badge.p1 { background: rgba(62,191,106,0.15); color: var(--green); border: 1px solid rgba(62,191,106,0.3); }
+.phase-badge.p2 { background: rgba(62,191,106,0.10); color: rgba(62,191,106,0.7); border: 1px solid rgba(62,191,106,0.2); }
+.phase-badge.p3 { background: rgba(62,191,106,0.06); color: rgba(62,191,106,0.5); border: 1px solid rgba(62,191,106,0.12); }
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  background: var(--void);
+  border-top: 1px solid var(--rim);
+  padding: 64px 48px 48px;
+  text-align: center;
+}
+.footer-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--green), rgba(62,191,106,0.5));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+footer p { font-size: 0.78rem; color: var(--faint); margin-top: 6px; }
+
+/* ══════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════ */
+.sr {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.sr.vis { opacity: 1; transform: translateY(0); }
+.sr-d1 { transition-delay: 0.1s; }
+.sr-d2 { transition-delay: 0.2s; }
+.sr-d3 { transition-delay: 0.3s; }
+.sr-d4 { transition-delay: 0.4s; }
+.sr-d5 { transition-delay: 0.5s; }
+
+/* ══════════════════════════════════════════
+   KEYFRAMES
+══════════════════════════════════════════ */
+@keyframes riseIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .wrap { padding: 0 24px; }
+  section { padding: 80px 0; }
+  .concept-grid,
+  .stake-layout,
+  .pillar-grid,
+  .outcomes-grid,
+  .roadmap-track,
+  .problem-strip { grid-template-columns: 1fr; }
+  .pillar-grid { gap: 1px; }
+  .prob-card { border-right: none; border-bottom: 1px solid var(--rim); }
+  .prob-card:last-child { border-bottom: none; }
+  .flow-track::before { left: 36px; }
+  .flow-step { grid-template-columns: 80px 1fr; gap: 20px; }
+  #nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ──────────────── NAV ──────────────── -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="dot"></span>
+      FreshHub
+    </div>
+    <ul class="nav-links">
+      <li><a href="#process">How it works</a></li>
+      <li><a href="#pillars">Features</a></li>
+      <li><a href="#stakeholders">Ecosystem</a></li>
+      <li><a href="#blueprint">Blueprint</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ──────────────── HERO ──────────────── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="wrap">
+    <div class="hero-content">
+      <div class="hero-tag-line">
+        <span class="hero-pill">Proposed by Nice Touch</span>
+        <span class="hero-divider"></span>
+        <span style="font-size:0.72rem;color:var(--faint);letter-spacing:0.1em;">Service Design Strategy · HelloFresh</span>
+      </div>
+      <h1>Introducing<br><span class="accent">FreshHub.</span></h1>
+      <p class="hero-subtitle">A neighbourhood pickup model that fixes what home delivery fundamentally cannot — freshness, flexibility, and food waste.</p>
+      <div class="hero-cta-row">
+        <a href="#process" class="btn-primary">See how it works</a>
+        <div class="scroll-hint">
+          <span class="line"></span>
+          Scroll to explore
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── PROBLEM STRIP ──────────────── -->
+<div id="problem">
+  <div class="problem-strip">
+    <div class="prob-card sr">
+      <div class="prob-icon">🌡️</div>
+      <h3>Temperature lost after dispatch</h3>
+      <p>Kits left unattended on doorsteps. Insulation degrades in warm weather or after extended waits — with no visibility for HelloFresh.</p>
+      <span class="tag">Pain Point 04</span>
+    </div>
+    <div class="prob-card sr sr-d2">
+      <div class="prob-icon">⏰</div>
+      <h3>Rigid delivery windows</h3>
+      <p>Customers must be home or accept unattended risk. Fixed schedules create stress, missed handovers, and freshness uncertainty.</p>
+      <span class="tag">Pain Point 02</span>
+    </div>
+    <div class="prob-card sr sr-d3">
+      <div class="prob-icon">♻️</div>
+      <h3>Invisible food waste</h3>
+      <p>Spoiled ingredients discarded at home disappear from HelloFresh's data entirely. The problem is untraceable and unaccounted for.</p>
+      <span class="tag">Pain Point 04</span>
+    </div>
+  </div>
+</div>
+
+<!-- ──────────────── CONCEPT ──────────────── -->
+<section id="concept">
+  <div class="wrap">
+    <div class="concept-grid">
+      <div class="sr">
+        <div class="eyebrow">The Concept</div>
+        <h2>Not a feature update.<br>A new service logic.</h2>
+        <p class="body-lg" style="margin-top:20px;margin-bottom:32px;">
+          FreshHub repurposes HelloFresh's underutilised offline kitchen in London as a <strong style="color:var(--chalk);">temperature-controlled community collection hub</strong> — with Grocery Lockers, on-site quality resolution, and a composting loop that closes the waste cycle.
+        </p>
+        <p class="body-sm">
+          The offline kitchen currently operates at minimal capacity — inviting customers occasionally for cooking events. FreshHub gives this idle physical asset a permanent service mission that directly addresses the most critical failures in HelloFresh's last-mile model.
+        </p>
+      </div>
+      <div class="sr sr-d2">
+        <div class="concept-card" style="margin-bottom:16px;">
+          <span class="concept-badge">Core Insight</span>
+          <div class="concept-big-num">3</div>
+          <p>Three structural problems — freshness failure, delivery inflexibility, and invisible food waste — all share the same root cause: HelloFresh loses control of its product the moment it leaves the fulfilment centre.</p>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="val">1</div>
+            <div class="lbl">Idle physical asset already in place</div>
+          </div>
+          <div class="mini-stat">
+            <div class="val">0hr</div>
+            <div class="lbl">Wait time for quality resolution on-site</div>
+          </div>
+          <div class="mini-stat">
+            <div class="val">100%</div>
+            <div class="lbl">Waste tracked via composting loop</div>
+          </div>
+          <div class="mini-stat">
+            <div class="val">∞</div>
+            <div class="lbl">Flexible pickup windows for customers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── HOW IT WORKS ──────────────── -->
+<section id="process">
+  <div class="wrap">
+    <div class="process-header sr">
+      <div class="eyebrow">Step by Step</div>
+      <h2>How FreshHub works</h2>
+      <p>From the moment a customer places an order to the moment they walk out with fresh ingredients — every step redesigned.</p>
+    </div>
+
+    <div class="flow-track">
+
+      <div class="flow-step sr">
+        <div class="step-node">
+          <div class="node-circle">📱</div>
+          <div class="node-num">STEP 01</div>
+        </div>
+        <div class="step-body">
+          <h3>Customer selects FreshHub in-app</h3>
+          <p>When placing an order, the customer chooses "FreshHub Collection" as their delivery preference. The app displays nearby hub locations on a map, and lets the customer select a flexible collection window that fits their own schedule — not HelloFresh's fixed delivery timetable.</p>
+          <div class="step-details">
+            <span class="detail-chip green">Choose your hub</span>
+            <span class="detail-chip green">Pick your window</span>
+            <span class="detail-chip">No rigid schedule</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step sr sr-d1">
+        <div class="step-node">
+          <div class="node-circle">🏭</div>
+          <div class="node-num">STEP 02</div>
+        </div>
+        <div class="step-body">
+          <h3>Cold-chain fulfilment to FreshHub</h3>
+          <p>Central fulfilment centres pack the order as normal, then route it to the designated FreshHub location — delivered in refrigerated vehicles. On arrival, Hub Staff verify temperature readings and check storage conditions before the order enters the locker system.</p>
+          <div class="step-details">
+            <span class="detail-chip green">Refrigerated transit</span>
+            <span class="detail-chip green">Temp verified on intake</span>
+            <span class="detail-chip">Cold-chain maintained throughout</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step sr sr-d1">
+        <div class="step-node">
+          <div class="node-circle">🔔</div>
+          <div class="node-num">STEP 03</div>
+        </div>
+        <div class="step-body">
+          <h3>Push notification — order is ready</h3>
+          <p>Once the order is loaded into the customer's designated Grocery Locker and confirmed at temperature, the app sends a push notification: <em style="color:var(--chalk);">"Your FreshHub order is ready for collection."</em> The customer collects at any point during their chosen window — no urgency, no doorstep waiting.</p>
+          <div class="step-details">
+            <span class="detail-chip green">App notification</span>
+            <span class="detail-chip">Customer controls timing</span>
+            <span class="detail-chip green">Locker code sent instantly</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step sr sr-d1">
+        <div class="step-node">
+          <div class="node-circle">🏪</div>
+          <div class="node-num">STEP 04</div>
+        </div>
+        <div class="step-body">
+          <h3>Arrive at FreshHub — inspect on-site</h3>
+          <p>The customer arrives at the hub. Temperature display cabinets are visible on entry. Before taking the order away, customers can inspect items at the on-site <strong style="color:var(--chalk);">Inspection & Recycling Station</strong> — spotting any issues <em style="color:var(--chalk);">before</em> they leave. Hub Staff are present and ready to help.</p>
+          <div class="step-details">
+            <span class="detail-chip green">Inspect before you leave</span>
+            <span class="detail-chip green">Staff on-site</span>
+            <span class="detail-chip amber">Spoilage visible immediately</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step sr sr-d1">
+        <div class="step-node">
+          <div class="node-circle">🔧</div>
+          <div class="node-num">STEP 05</div>
+        </div>
+        <div class="step-body">
+          <h3>Immediate resolution — if anything's wrong</h3>
+          <p>If an item is missing or substandard, Hub Staff resolve it on the spot using the <strong style="color:var(--chalk);">Rescue Inventory</strong> — a buffer stock of common ingredients held at the hub. No photographic evidence required. No 24–72 hour refund wait. Resolution happens in minutes, before the customer's journey home.</p>
+          <div class="step-details">
+            <span class="detail-chip green">Rescue Inventory on site</span>
+            <span class="detail-chip green">Instant app credits</span>
+            <span class="detail-chip amber">No 24–72hr wait</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step sr sr-d1">
+        <div class="step-node">
+          <div class="node-circle">♻️</div>
+          <div class="node-num">STEP 06</div>
+        </div>
+        <div class="step-body">
+          <h3>Rejected items enter the composting loop</h3>
+          <p>Any ingredient rejected at inspection doesn't go to landfill. It's routed to FreshHub's on-site composting station, converted into fertiliser, and returned to the farms that supply HelloFresh. Waste becomes data, and then becomes soil. The supply chain closes its own loop — and every rejected item is now tracked in HelloFresh's sustainability reporting.</p>
+          <div class="step-details">
+            <span class="detail-chip green">Zero untracked waste</span>
+            <span class="detail-chip green">Compost → farm → table</span>
+            <span class="detail-chip">Visible in sustainability data</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── PILLARS ──────────────── -->
+<section id="pillars">
+  <div class="wrap">
+    <div class="pillars-header sr">
+      <div class="eyebrow">Four Pillars</div>
+      <h2>What FreshHub actually delivers</h2>
+    </div>
+    <div class="pillar-grid">
+      <div class="pillar sr">
+        <div class="pillar-icon">🧊</div>
+        <h3>Cold-Chain Integrity</h3>
+        <p>Refrigerated storage at the hub eliminates the temperature gap between fulfilment centre and customer hands. The cold chain no longer breaks at the front door — it ends at the inspection station, with the customer present and confident.</p>
+        <div class="pillar-tag">Solves: Temperature Loss</div>
+      </div>
+      <div class="pillar sr sr-d2">
+        <div class="pillar-icon">📦</div>
+        <h3>Grocery Lockers</h3>
+        <p>Secure, temperature-controlled lockers allow customers to collect entirely on their own schedule. No delivery windows to honour. No risk of unattended boxes baking on a doorstep. The customer holds the unlock code and arrives when it suits them.</p>
+        <div class="pillar-tag">Solves: Delivery Inflexibility</div>
+      </div>
+      <div class="pillar sr sr-d1">
+        <div class="pillar-icon">♻️</div>
+        <h3>Composting Loop</h3>
+        <p>Rejected or spoiled ingredients are composted on-site and the fertiliser returned to HelloFresh's supply farms. What was previously invisible waste — discarded in kitchens across the country — becomes a trackable, circular resource that strengthens supplier relationships.</p>
+        <div class="pillar-tag">Solves: Untraceable Food Waste</div>
+      </div>
+      <div class="pillar sr sr-d3">
+        <div class="pillar-icon">🔧</div>
+        <h3>On-Site Resolution</h3>
+        <p>Hub Staff with Rescue Inventory can replace a missing item or faulty ingredient immediately — before the customer leaves the building. This shifts HelloFresh's quality model from reactive (waiting for a photo, issuing a refund days later) to proactive (fixing it on the spot).</p>
+        <div class="pillar-tag">Solves: Reactive Quality Handling</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── STAKEHOLDERS ──────────────── -->
+<section id="stakeholders">
+  <div class="wrap">
+    <div class="stake-layout">
+      <div class="sr">
+        <div class="eyebrow">Co-creation Ecosystem</div>
+        <h2>Value built by everyone in the network.</h2>
+        <p>FreshHub isn't just HelloFresh and its customers. It's a multi-stakeholder system where each participant contributes — and receives something meaningful in return.</p>
+
+        <div class="incentive-list" style="margin-top:32px;">
+          <div class="incentive-row">
+            <div class="inc-icon">🧑‍🍳</div>
+            <div>
+              <div class="inc-who">Customers</div>
+              <div class="inc-desc">5–8% subscription discount · quality guarantee on collection · flexible pickup windows · immediate on-site resolution</div>
+            </div>
+          </div>
+          <div class="incentive-row">
+            <div class="inc-icon">🏪</div>
+            <div>
+              <div class="inc-who">Hub Staff</div>
+              <div class="inc-desc">Co-produce daily service delivery — managing operations, restocking, customer queries, and the composting process</div>
+            </div>
+          </div>
+          <div class="incentive-row">
+            <div class="inc-icon">🌱</div>
+            <div>
+              <div class="inc-who">Composting Partners</div>
+              <div class="inc-desc">Free access to organic material at no cost · long-term, stable supply of composting inputs</div>
+            </div>
+          </div>
+          <div class="incentive-row">
+            <div class="inc-icon">🚜</div>
+            <div>
+              <div class="inc-who">Suppliers & Farms</div>
+              <div class="inc-desc">Real-time quality data feedback from hub → fewer returns, better ingredient standards, stronger relationships</div>
+            </div>
+          </div>
+          <div class="incentive-row">
+            <div class="inc-icon">🏛️</div>
+            <div>
+              <div class="inc-who">Greater London Authority</div>
+              <div class="inc-desc">Short-term facility support proposal — aligns with urban sustainability and food waste reduction goals</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stake-visual sr sr-d2">
+        <div class="engagement-card">
+          <div class="eng-title">Participation Level by Stakeholder</div>
+          <div class="eng-row">
+            <div class="eng-label">Hub Staff</div>
+            <div class="eng-bar"><div class="eng-fill" style="--w:100%;"></div></div>
+            <div class="eng-pct">High</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Customers</div>
+            <div class="eng-bar"><div class="eng-fill" style="--w:65%;"></div></div>
+            <div class="eng-pct">Medium</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Composting Partners</div>
+            <div class="eng-bar"><div class="eng-fill" style="--w:60%;"></div></div>
+            <div class="eng-pct">Medium</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Logistics Partners</div>
+            <div class="eng-bar"><div class="eng-fill" style="--w:45%;background:linear-gradient(90deg, rgba(62,191,106,0.7), rgba(62,191,106,0.2));"></div></div>
+            <div class="eng-pct">Low–Med</div>
+          </div>
+          <div class="eng-row">
+            <div class="eng-label">Suppliers</div>
+            <div class="eng-bar"><div class="eng-fill" style="--w:25%;background:linear-gradient(90deg, rgba(62,191,106,0.5), rgba(62,191,106,0.1));"></div></div>
+            <div class="eng-pct">Low</div>
+          </div>
+        </div>
+
+        <div class="quote-card">
+          <div class="quote-text">"Value increasingly arises from the interaction experience itself, not from the product alone."</div>
+          <div class="quote-source">— Prahalad & Ramaswamy (2004), applied to the FreshHub model</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── SERVICE BLUEPRINT ──────────────── -->
+<section id="blueprint">
+  <div class="wrap">
+    <div class="bp-header sr">
+      <div class="eyebrow">Service Blueprint</div>
+      <h2>Every touchpoint, mapped.</h2>
+      <p>From customer action to backstage operations — the complete FreshHub service across five stages.</p>
+    </div>
+
+    <div class="swimlane-wrap sr">
+      <div class="swimlanes">
+
+        <!-- Header -->
+        <div class="sl-row sl-head">
+          <div class="sl-label"><span>Stage</span></div>
+          <div class="sl-cell">① Select</div>
+          <div class="sl-cell">② Notify</div>
+          <div class="sl-cell">③ Arrive</div>
+          <div class="sl-cell">④ Inspect</div>
+          <div class="sl-cell">⑤ Resolve</div>
+        </div>
+
+        <!-- Customer -->
+        <div class="sl-row sl-customer">
+          <div class="sl-label"><span>Customer Actions</span></div>
+          <div class="sl-cell">
+            <h5>Choose FreshHub in-app</h5>
+            <p>Opts for hub collection, selects location and window.</p>
+            <span class="sl-badge fix">✓ Fixes PP2</span>
+          </div>
+          <div class="sl-cell">
+            <h5>Receive "Ready" notification</h5>
+            <p>Collects at any point in chosen window. No urgency.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Arrive at FreshHub</h5>
+            <p>Enters hub. Temperature readings visible on display.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Inspect items on-site</h5>
+            <p>Checks order before leaving. Staff available to assist.</p>
+            <span class="sl-badge fix">✓ Fixes PP4</span>
+          </div>
+          <div class="sl-cell">
+            <h5>Collect & leave — satisfied</h5>
+            <p>Or flags issue immediately for instant resolution.</p>
+          </div>
+        </div>
+
+        <!-- Backstage -->
+        <div class="sl-row sl-back">
+          <div class="sl-label"><span>Backstage Operations</span></div>
+          <div class="sl-cell">
+            <h5>Order routed to hub</h5>
+            <p>System assigns to nearest FreshHub based on window preference.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Cold-chain fulfilment</h5>
+            <p>Kits delivered in refrigerated vehicles. Temp verified on intake.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Locker loading</h5>
+            <p>Staff load verified order into customer's assigned Grocery Locker.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Refrigerated storage</h5>
+            <p>Stable cold-chain maintained until collection.</p>
+            <span class="sl-badge pain">Solves: temp loss</span>
+          </div>
+          <div class="sl-cell">
+            <h5>Compost routing</h5>
+            <p>Rejected items to composting station. Data logged for suppliers.</p>
+            <span class="sl-badge fix">✓ Closes waste loop</span>
+          </div>
+        </div>
+
+        <!-- Frontstage -->
+        <div class="sl-row sl-front">
+          <div class="sl-label"><span>Frontstage Touchpoints</span></div>
+          <div class="sl-cell">
+            <h5>In-app FreshHub selector</h5>
+            <p>Map view of hubs. Flexible window picker.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Push notification + locker code</h5>
+            <p>Secure unlock code delivered to customer's device.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Physical FreshHub space</h5>
+            <p>Branded hub. Temperature display on entry. Staff greeting.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Inspection & Recycling Station</h5>
+            <p>Dedicated on-site area for quality checking.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Grocery Lockers</h5>
+            <p>Temperature-controlled, contactless, code-secured collection.</p>
+          </div>
+        </div>
+
+        <!-- Recovery -->
+        <div class="sl-row sl-recovery">
+          <div class="sl-label"><span>Recovery & Support</span></div>
+          <div class="sl-cell">
+            <p style="font-size:0.72rem;color:var(--faint);">—</p>
+          </div>
+          <div class="sl-cell">
+            <p style="font-size:0.72rem;color:var(--faint);">Automated system handles.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Hub Staff on-site</h5>
+            <p>Ready to assist, answer questions, flag issues.</p>
+          </div>
+          <div class="sl-cell">
+            <h5>Rescue Inventory</h5>
+            <p>Missing items replaced instantly from on-site buffer stock.</p>
+            <span class="sl-badge fix">✓ Instant fix</span>
+          </div>
+          <div class="sl-cell">
+            <h5>Compost → Farm loop</h5>
+            <p>Rejected items → fertiliser → returned to HelloFresh supply farms.</p>
+            <span class="sl-badge fix">✓ Circular</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── OUTCOMES ──────────────── -->
+<section id="outcomes">
+  <div class="wrap">
+    <div class="sr" style="text-align:center;margin-bottom:0;">
+      <div class="eyebrow" style="justify-content:center;">What Changes</div>
+      <h2>Three pain points. Three fixes.<br><em style="font-weight:300;">One hub.</em></h2>
+    </div>
+    <div class="outcomes-grid sr">
+      <div class="outcome">
+        <div class="outcome-num">PP02</div>
+        <h4>Delivery inflexibility — solved</h4>
+        <p>Customers choose their own collection window via the app. Fixed delivery schedules no longer dictate their day. The hub is open; the locker waits.</p>
+      </div>
+      <div class="outcome">
+        <div class="outcome-num">PP04</div>
+        <h4>Freshness failure — solved</h4>
+        <p>Cold-chain maintained from fulfilment to collection. On-site inspection means spoilage is caught before the customer goes home, not after.</p>
+      </div>
+      <div class="outcome">
+        <div class="outcome-num">PP04</div>
+        <h4>Untraceable food waste — solved</h4>
+        <p>Every rejected item is composted, tracked, and fed back into the supply chain as fertiliser. HelloFresh's sustainability data now includes what happens after the door.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── ROADMAP ──────────────── -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sr">
+      <div class="eyebrow">Scale Potential</div>
+      <h2>Starting local.<br>Built to scale.</h2>
+      <p class="body-lg" style="margin-top:16px;max-width:520px;">If the FreshHub model receives a positive response, multiple hubs could roll out across urban areas — creating a distributed service network that reduces delivery costs while improving freshness at every node.</p>
+    </div>
+    <div class="roadmap-track sr">
+      <div class="phase">
+        <div class="phase-num">Phase 01</div>
+        <h3>Pilot London Hub</h3>
+        <p>Redesign HelloFresh's existing offline experience kitchen in London as the first FreshHub. Install Grocery Lockers, Rescue Inventory stock, and on-site composting station. Measure pickup adoption vs. home delivery for the same user cohort over 90 days.</p>
+        <span class="phase-badge p1">Live now — possible</span>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Phase 02</div>
+        <h3>Multi-Postcode Expansion</h3>
+        <p>Based on pilot data, open 3–5 additional FreshHub locations across London postcodes with high HelloFresh density. Partner with local retail locations where a standalone hub isn't viable. Test the Grocery Locker waitlist model to validate demand before committing infrastructure.</p>
+        <span class="phase-badge p2">6–18 months</span>
+      </div>
+      <div class="phase">
+        <div class="phase-num">Phase 03</div>
+        <h3>National Network</h3>
+        <p>Expand the hub model to major UK urban areas — Manchester, Birmingham, Bristol, Edinburgh. Each hub operates as a distribution node with its own composting partner and local farm relationship. The distributed network begins to reduce long-haul delivery costs while dramatically improving freshness outcomes across the country.</p>
+        <span class="phase-badge p3">18 months+</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ──────────────── FOOTER ──────────────── -->
+<footer>
+  <div class="footer-logo">FreshHub</div>
+  <p>Proposed by Nice Touch — Group 3 · Service Design Strategy · 2025–2026</p>
+  <p>Jiaxing Lyu · Yinhan · Guiyu Lin · Qi Lu</p>
+</footer>
+
+<script>
+/* ── NAV scroll class ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── Scroll reveal ── */
+const srObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('vis');
+      /* trigger engagement bars */
+      e.target.querySelectorAll('.eng-fill').forEach(b => b.classList.add('loaded'));
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.sr').forEach(el => srObs.observe(el));
+
+/* ── Also observe engagement bar parent for separate trigger ── */
+const barObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.eng-fill').forEach(b => b.classList.add('loaded'));
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.engagement-card').forEach(el => barObs.observe(el));
+</script>
+</body>
+</html>
